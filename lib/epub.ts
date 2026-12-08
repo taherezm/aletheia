@@ -1,4 +1,5 @@
 import type { NavItem } from "epubjs";
+import { assetUrl } from "./runtime";
 
 export type TocEntry = { label: string; href: string; depth: number; section: string };
 export function flattenToc(items: NavItem[], depth = 0, parent = ""): TocEntry[] {
@@ -23,9 +24,9 @@ export function readerDocument(source: string, demo: boolean, origin: string) {
   doc.head.prepend(policy);
   const style = doc.createElement("style");
   style.textContent = `
-    @font-face {font-family:Castoro;src:url('${origin}/fonts/castoro-latin-400-normal.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
-    @font-face {font-family:Castoro;src:url('${origin}/fonts/castoro-latin-400-italic.woff2') format('woff2');font-weight:400;font-style:italic;font-display:swap}
-    @font-face {font-family:Hedvig;src:url('${origin}/fonts/hedvig-letters-sans-latin-400-normal.woff2') format('woff2');font-weight:400;font-display:swap}
+    @font-face {font-family:Castoro;src:url('${origin}${assetUrl('/fonts/castoro-latin-400-normal.woff2')}') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+    @font-face {font-family:Castoro;src:url('${origin}${assetUrl('/fonts/castoro-latin-400-italic.woff2')}') format('woff2');font-weight:400;font-style:italic;font-display:swap}
+    @font-face {font-family:Hedvig;src:url('${origin}${assetUrl('/fonts/hedvig-letters-sans-latin-400-normal.woff2')}') format('woff2');font-weight:400;font-display:swap}
     :root {color-scheme:light}
     html {margin:0!important;padding:0!important;background:#F7F3EA!important;overflow:hidden!important}
     body {margin:0!important;padding:6px 4px 24px!important;box-sizing:border-box!important;width:100%!important;max-width:none!important;background:#F7F3EA!important;color:#302C27!important;font-family:Castoro,Georgia,serif!important;font-size:21px!important;line-height:1.6!important;text-align:left!important;overflow-wrap:break-word}

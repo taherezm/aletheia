@@ -2,6 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 export default defineConfig({
   testDir: "./tests",
+  testIgnore: "pages.spec.ts",
   timeout: 45000,
   expect: { timeout: 10000 },
   fullyParallel: false,

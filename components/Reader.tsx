@@ -5,6 +5,7 @@ import type { Book, EpubCFI } from "epubjs";
 import type Section from "epubjs/types/section";
 import { flattenToc, readerDocument, type TocEntry } from "@/lib/epub";
 import { passageContext, readNotes, saveNote, type Note, type Passage } from "@/lib/notes";
+import { assetUrl, explanationEndpoint } from "@/lib/runtime";
 
 type Candidate = { passage: Passage; range: Range; x: number; y: number };
 type Publication = { id: string; title: string; author: string; demo: boolean };
@@ -200,7 +201,7 @@ export default function Reader() {
       const { default: ePub, EpubCFI: CfiClass } = await import("epubjs");
       let bytes = data;
       if (!bytes) {
-        const response = await fetch("/books/nicomachean-ethics.epub");
+        const response = await fetch(assetUrl("/books/nicomachean-ethics.epub"));
         if (!response.ok) throw new Error("download");
         bytes = await response.arrayBuffer();
       }
@@ -369,6 +370,7 @@ export default function Reader() {
     showNote(value);
     const instance = book.current;
     try {
+      if (!explanationEndpoint) throw new Error("Notes are not connected yet. You can keep reading.");
       // The neighboring paragraph can be in the preceding/following spine file.
       for (const [field, offset] of [["before", -1], ["after", 1]] as const) {
         if (value[field] !== null || !instance) continue;
@@ -379,7 +381,7 @@ export default function Reader() {
           value[field] = (offset < 0 ? paragraphs.at(-1) : paragraphs[0])?.textContent || null;
         }
       }
-      const response = await fetch("/api/explain", {
+      const response = await fetch(explanationEndpoint, {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify(value), signal: AbortSignal.timeout(40000),
       });

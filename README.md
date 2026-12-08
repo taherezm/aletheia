@@ -4,7 +4,17 @@ A quiet EPUB reader for primary texts in philosophy. Next.js, TypeScript, plain 
 
 Formerly Philos.
 
-[GitHub Pages: personal site](https://taherezm.github.io/personalsite/)
+[Open Aletheia on GitHub Pages](https://taherezm.github.io/aletheia/)
+
+The Pages site includes the Aristotle reader, local EPUB import, and saved highlights. Live notes require a separately hosted explanation endpoint because GitHub Pages serves static files. Until that endpoint is connected, selecting text and pressing de-jargon shows a discreet unavailable message; reading remains available.
+
+## GitHub Pages deployment
+
+Pushes to `main` deploy automatically through `.github/workflows/pages.yml`. The Pages build exports the `.tsx` reader routes at `/aletheia`, excludes the server-only `.ts` route, and bundles the fonts and demo EPUB. Run `pnpm run build:pages` to produce `out/` locally. Normal `pnpm run build` keeps the server endpoint.
+
+Run `pnpm run test:pages` to check the published site on desktop and phone, including fonts, front matter, and local EPUB import. Set `PAGES_URL` to test a different static preview URL.
+
+To enable notes on Pages, host the normal Next.js app on a server, set its `OPENAI_API_KEY` and `EXPLANATION_ALLOWED_ORIGIN=https://taherezm.github.io`, then set the GitHub repository Actions variable `NEXT_PUBLIC_EXPLANATION_ENDPOINT` to that server's full HTTPS `/api/explain` URL and rerun the Pages workflow. Only the endpoint URL is public; the API key stays on the server. The endpoint must be secured and rate limited before public use.
 
 ## Start locally
 

@@ -18,16 +18,38 @@ function valid(value: unknown): value is Passage {
     && !!p.book && text(p.book.title, 1000) && text(p.book.author, 1000) && text(p.section, 2000);
 }
 
-export async function POST(request: Request) {
+function allowedOrigin(request: Request) {
   const origin = request.headers.get("origin");
   const host = request.headers.get("host") || new URL(request.url).host;
   // Next may construct request.url using the bind address (0.0.0.0).
   // Compare the browser's origin to the actual HTTP Host instead.
-  if (origin) {
-    try {
-      if (new URL(origin).host !== host) throw new Error("origin");
-    } catch { return Response.json({ error: "This request could not be accepted." }, { status: 403 }); }
+  if (!origin) return true;
+  try { return new URL(origin).host === host || origin === process.env.EXPLANATION_ALLOWED_ORIGIN; }
+  catch { return false; }
+}
+
+function withCors(request: Request, response: Response) {
+  const origin = request.headers.get("origin");
+  if (origin && origin === process.env.EXPLANATION_ALLOWED_ORIGIN) {
+    response.headers.set("Access-Control-Allow-Origin", origin);
+    response.headers.set("Access-Control-Allow-Methods", "POST, OPTIONS");
+    response.headers.set("Access-Control-Allow-Headers", "Content-Type");
+    response.headers.set("Vary", "Origin");
   }
+  response.headers.set("Cache-Control", "no-store");
+  return response;
+}
+
+export async function OPTIONS(request: Request) {
+  return allowedOrigin(request) ? withCors(request, new Response(null, { status: 204 })) : new Response(null, { status: 403 });
+}
+
+export async function POST(request: Request) {
+  if (!allowedOrigin(request)) return Response.json({ error: "This request could not be accepted." }, { status: 403 });
+  return withCors(request, await explain(request));
+}
+
+async function explain(request: Request) {
   let passage: Passage;
   try {
     // Bound the body while streaming, including requests without Content-Length.

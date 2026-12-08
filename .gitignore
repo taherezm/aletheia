@@ -1,6 +1,7 @@
 node_modules/
 .pnpm-store/
 .next/
+out/
 .env*
 !.env.example
 test-results/

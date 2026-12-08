@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { POST } from "../app/api/explain/route";
+import { POST, OPTIONS } from "../app/api/explain/route";
 
 test("server sends only passage context and handles successful and failed model replies", async ({}, info) => {
   test.skip(info.project.name !== "desktop", "Server behavior is independent of viewport.");
@@ -37,5 +37,25 @@ test("server sends only passage context and handles successful and failed model 
     globalThis.fetch = previousFetch;
     if (previousKey === undefined) delete process.env.OPENAI_API_KEY;
     else process.env.OPENAI_API_KEY = previousKey;
+  }
+});
+
+test("a configured Pages origin can preflight and receive endpoint errors", async ({}, info) => {
+  test.skip(info.project.name !== "desktop", "Server behavior is independent of viewport.");
+  const previous = process.env.EXPLANATION_ALLOWED_ORIGIN;
+  try {
+    process.env.EXPLANATION_ALLOWED_ORIGIN = "https://taherezm.github.io";
+    const request = new Request("https://notes.example/api/explain", { method: "OPTIONS", headers: { Origin: "https://taherezm.github.io" } });
+    const preflight = await OPTIONS(request);
+    expect(preflight.status).toBe(204);
+    expect(preflight.headers.get("Access-Control-Allow-Origin")).toBe("https://taherezm.github.io");
+    const rejected = await OPTIONS(new Request(request.url, { method: "OPTIONS", headers: { Origin: "https://other.example" } }));
+    expect(rejected.status).toBe(403);
+    const invalid = await POST(new Request(request.url, { method: "POST", headers: { Origin: "https://taherezm.github.io" }, body: "{}" }));
+    expect(invalid.status).toBe(400);
+    expect(invalid.headers.get("Access-Control-Allow-Origin")).toBe("https://taherezm.github.io");
+  } finally {
+    if (previous === undefined) delete process.env.EXPLANATION_ALLOWED_ORIGIN;
+    else process.env.EXPLANATION_ALLOWED_ORIGIN = previous;
   }
 });
