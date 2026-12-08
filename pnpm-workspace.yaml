@@ -1,0 +1,6 @@
+packages:
+  - .
+verifyDepsBeforeRun: false
+allowBuilds:
+  core-js: false
+  es5-ext: false
